@@ -1,10 +1,12 @@
-name: Build
+name: Build Fabric Mod
 
 on:
   push:
-    branches: [ "**" ]
+    branches:
+      - "**"
   pull_request:
-    branches: [ "**" ]
+    branches:
+      - "**"
   workflow_dispatch:
 
 permissions:
@@ -13,7 +15,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,18 +30,10 @@ jobs:
         shell: bash
         run: |
           if [ ! -f ./gradlew ]; then
-            echo "gradlew not found, creating wrapper via gradle CLI or downloading..."
-            if command -v gradle >/dev/null 2>&1; then
-              gradle wrapper --gradle-version 8.14 --distribution-type bin
-            else
-              mkdir -p gradle/wrapper
-              curl -fsSL -o gradle/wrapper/gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v8.14.0/gradle/wrapper/gradle-wrapper.jar
-              cat <<'EOF' > gradlew
-#!/usr/bin/env sh
-exec java -jar "$(dirname "$0")/gradle/wrapper/gradle-wrapper.jar" "$@"
-EOF
-              chmod +x gradlew
-            fi
+            mkdir -p gradle/wrapper
+            curl -fsSL -o gradle/wrapper/gradle-wrapper.jar https://raw.githubusercontent.com/gradle/gradle/v8.14.0/gradle/wrapper/gradle-wrapper.jar
+            printf '#!/usr/bin/env sh\nexec java -jar "$(dirname "$0")/gradle/wrapper/gradle-wrapper.jar" "$@"\n' > gradlew
+            chmod +x gradlew
           else
             chmod +x ./gradlew
           fi
